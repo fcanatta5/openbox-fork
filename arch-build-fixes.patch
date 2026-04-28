@@ -1,0 +1,102 @@
+--- a/openbox/keyboard.c
++++ b/openbox/keyboard.c
+@@ -29,6 +29,7 @@
+ #include "config.h"
+ #include "keytree.h"
+ #include "keyboard.h"
++#include "debug.h"
+ #include "translate.h"
+ #include "moveresize.h"
+ #include "popup.h"
+--- a/openbox/actions/if.c
++++ b/openbox/actions/if.c
+@@ -24,6 +24,17 @@
+ #include "openbox/screen.h"
+ #include "openbox/focus.h"
+ #include <glib.h>
++
++#ifndef OB_G_PATTERN_SPEC_MATCH_STRING
++#  if GLIB_CHECK_VERSION(2, 70, 0)
++#    define OB_G_PATTERN_SPEC_MATCH_STRING(pattern, string) \
++        g_pattern_spec_match_string((pattern), (string))
++#  else
++#    define OB_G_PATTERN_SPEC_MATCH_STRING(pattern, string) \
++        g_pattern_match_string((pattern), (string))
++#  endif
++#endif
++
+ 
+ typedef enum {
+     QUERY_TARGET_IS_ACTION_TARGET,
+@@ -166,7 +177,7 @@
+ {
+     switch (tm->type) {
+     case MATCH_TYPE_PATTERN:
+-        return g_pattern_match_string(tm->m.pattern, s);
++        return OB_G_PATTERN_SPEC_MATCH_STRING(tm->m.pattern, s);
+     case MATCH_TYPE_REGEX:
+         return g_regex_match(tm->m.regex, s, 0, NULL);
+     case MATCH_TYPE_EXACT:
+--- a/openbox/client.c
++++ b/openbox/client.c
+@@ -54,7 +54,25 @@
+ #endif
+ 
+ #include <glib.h>
++#include <string.h>
+ #include <X11/Xutil.h>
++
++#ifndef OB_G_PATTERN_SPEC_MATCH
++#  if GLIB_CHECK_VERSION(2, 70, 0)
++#    define OB_G_PATTERN_SPEC_MATCH(pattern, string_length, string, string_reversed) \
++        g_pattern_spec_match((pattern), (string_length), (string), (string_reversed))
++#  else
++#    define OB_G_PATTERN_SPEC_MATCH(pattern, string_length, string, string_reversed) \
++        g_pattern_match((pattern), (string_length), (string), (string_reversed))
++#  endif
++#endif
++
++static gboolean client_pattern_match(GPatternSpec *pattern, const gchar *value)
++{
++    const gchar *safe_value = value ? value : "";
++    return OB_G_PATTERN_SPEC_MATCH(pattern, strlen(safe_value), safe_value, NULL);
++}
++
+ 
+ /*! The event mask to grab on client windows */
+ #define CLIENT_EVENTMASK (PropertyChangeMask | StructureNotifyMask | \
+@@ -922,28 +940,22 @@
+                  (signed)app->type >= 0);
+ 
+         if (app->name &&
+-            !g_pattern_match(app->name, strlen(self->name), self->name, NULL))
++            !client_pattern_match(app->name, self->name))
+             match = FALSE;
+         else if (app->group_name &&
+-            !g_pattern_match(app->group_name,
+-                             strlen(self->group_name), self->group_name, NULL))
++            !client_pattern_match(app->group_name, self->group_name))
+             match = FALSE;
+         else if (app->class &&
+-                 !g_pattern_match(app->class,
+-                                  strlen(self->class), self->class, NULL))
++                 !client_pattern_match(app->class, self->class))
+             match = FALSE;
+         else if (app->group_class &&
+-                 !g_pattern_match(app->group_class,
+-                                  strlen(self->group_class), self->group_class,
+-                                  NULL))
++                 !client_pattern_match(app->group_class, self->group_class))
+             match = FALSE;
+         else if (app->role &&
+-                 !g_pattern_match(app->role,
+-                                  strlen(self->role), self->role, NULL))
++                 !client_pattern_match(app->role, self->role))
+             match = FALSE;
+         else if (app->title &&
+-                 !g_pattern_match(app->title,
+-                                  strlen(self->title), self->title, NULL))
++                 !client_pattern_match(app->title, self->title))
+             match = FALSE;
+         else if ((signed)app->type >= 0 && app->type != self->type) {
+             match = FALSE;

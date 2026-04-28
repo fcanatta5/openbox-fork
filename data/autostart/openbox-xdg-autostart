@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+# openbox-xdg-autostart runs applications based on the XDG autostart specification.
+# Modernized for Python 3 and graceful operation when PyXDG is unavailable.
+
+import glob
+import os
+import shlex
+import subprocess
+import sys
+
+ME = "openbox-xdg-autostart"
+VERSION = "2.0"
+
+try:
+    from xdg import BaseDirectory
+    from xdg.DesktopEntry import DesktopEntry
+    from xdg.Exceptions import ParsingError
+except ImportError:
+    BaseDirectory = None
+    DesktopEntry = None
+    ParsingError = Exception
+
+
+def warn(*parts):
+    print(ME + ":", *parts, file=sys.stderr)
+
+
+def usage():
+    return """Usage: {0} [OPTION]... [ENVIRONMENT]...
+
+Runs XDG autostart .desktop files for an Openbox session.
+
+Options:
+  --list        Show which desktop files would run and why skipped files are skipped
+  --help        Show this help and exit
+  --version     Show version and exit
+
+Environment examples: GNOME KDE ROX XFCE Old Openbox
+When no environments are supplied, only generic autostart entries are launched.
+""".format(ME)
+
+
+
+def expand_exec_line(exec_line, desktop_entry, desktop_file):
+    """Expand/strip freedesktop Exec field codes for autostart safely.
+
+    Autostart entries are not launched for a concrete file or URL, so file/URL
+    field codes are removed.  Name/icon/desktop-file codes are expanded when
+    possible.  The returned argv is suitable for subprocess.Popen without a
+    shell, avoiding command injection from malformed desktop files.
+    """
+    try:
+        tokens = shlex.split(exec_line)
+    except ValueError as exc:
+        raise ValueError("invalid Exec line: {0}".format(exc))
+
+    argv = []
+    icon = desktop_entry.getIcon()
+    name = desktop_entry.getName()
+    remove_codes = set("fFuUdDnNvVmM")
+
+    for token in tokens:
+        if token == "%i":
+            if icon:
+                argv.extend(["--icon", icon])
+            continue
+
+        out = []
+        i = 0
+        while i < len(token):
+            if token[i] != "%":
+                out.append(token[i])
+                i += 1
+                continue
+            i += 1
+            if i >= len(token):
+                out.append("%")
+                break
+            code = token[i]
+            i += 1
+            if code == "%":
+                out.append("%")
+            elif code == "c":
+                out.append(name)
+            elif code == "k":
+                out.append(desktop_file)
+            elif code in remove_codes or code == "i":
+                # No concrete files/URLs are available in autostart context.
+                continue
+            else:
+                # Unknown/deprecated code: drop it rather than executing a raw
+                # percent escape through a shell.
+                continue
+
+        expanded = "".join(out)
+        if expanded:
+            argv.append(expanded)
+
+    if not argv:
+        raise ValueError("empty Exec after field-code expansion")
+    return argv
+
+def find_executable(path, search):
+    if not path:
+        return None
+    if os.path.isabs(path):
+        return path if os.access(path, os.X_OK) else None
+    for dirname in search.split(os.pathsep):
+        if not dirname:
+            continue
+        candidate = os.path.join(dirname, path)
+        if os.access(candidate, os.X_OK):
+            return candidate
+    return None
+
+
+class AutostartFile(object):
+    def __init__(self, path):
+        self.path = path
+        self.filename = os.path.basename(path)
+        self.dirname = os.path.dirname(path)
+        self.de = DesktopEntry(path)
+
+    def __eq__(self, other):
+        return isinstance(other, AutostartFile) and self.filename == other.filename
+
+    def alert(self, message, info=False):
+        marker = " " if info else "*"
+        print("\t{0} {1}".format(marker, message))
+
+    def show_in_environment(self, envs, verbose=False):
+        envset = set(envs)
+        only_show_in = list(self.de.getOnlyShowIn())
+        not_show_in = list(self.de.getNotShowIn())
+        default = not only_show_in
+        force = bool(envset.intersection(only_show_in))
+        hidden_by_env = bool(envset.intersection(not_show_in))
+
+        if verbose:
+            if not default and not force:
+                self.alert("Excluded by: OnlyShowIn (" + ", ".join(only_show_in) + ")")
+            if default and hidden_by_env and not force:
+                self.alert("Excluded by: NotShowIn (" + ", ".join(not_show_in) + ")")
+        return (default and not hidden_by_env) or force
+
+    def should_run(self, envs, verbose=False):
+        exec_line = self.de.getExec()
+        if not exec_line:
+            if verbose:
+                self.alert("Excluded by: Missing Exec field")
+            return False
+        if self.de.getHidden():
+            if verbose:
+                self.alert("Excluded by: Hidden=true")
+            return False
+        if self.de.getTryExec():
+            if not find_executable(self.de.getTryExec(), os.getenv("PATH", "")):
+                if verbose:
+                    self.alert("Excluded by: TryExec (" + self.de.getTryExec() + ")")
+                return False
+        if not self.show_in_environment(envs, verbose):
+            return False
+        return True
+
+    def display(self, envs):
+        print(("[*] " if self.should_run(envs) else "[ ] ") + self.de.getName())
+        self.alert("File: " + self.path, info=True)
+        if self.de.getExec():
+            self.alert("Executes: " + self.de.getExec(), info=True)
+            try:
+                self.alert("Argv: " + " ".join(expand_exec_line(self.de.getExec(), self.de, self.path)), info=True)
+            except ValueError as exc:
+                self.alert("Invalid Exec: " + str(exc))
+        self.should_run(envs, True)
+        print()
+
+    def run(self, envs):
+        if not self.should_run(envs):
+            return
+
+        old_cwd = os.getcwd()
+        try:
+            argv = expand_exec_line(self.de.getExec(), self.de, self.path)
+            if self.de.getPath():
+                os.chdir(self.de.getPath())
+            subprocess.Popen(argv, close_fds=True)
+        except (OSError, ValueError) as exc:
+            warn("failed to start {0}: {1}".format(self.path, exc))
+        finally:
+            os.chdir(old_cwd)
+
+
+def collect_autostart_files():
+    if BaseDirectory is None:
+        warn("optional dependency python-pyxdg is not installed; skipping XDG autostart")
+        return []
+
+    files = []
+    seen = set()
+    for directory in BaseDirectory.load_config_paths("autostart"):
+        for path in sorted(glob.glob(os.path.join(directory, "*.desktop"))):
+            filename = os.path.basename(path)
+            if filename in seen:
+                continue
+            try:
+                entry = AutostartFile(path)
+            except ParsingError as exc:
+                warn("invalid .desktop file {0}: {1}".format(path, exc))
+                continue
+            files.append(entry)
+            seen.add(filename)
+    return files
+
+
+def main(argv):
+    if "--help" in argv[1:]:
+        print(usage(), end="")
+        return 0
+    if "--version" in argv[1:]:
+        print(ME, VERSION)
+        return 0
+
+    list_only = "--list" in argv[1:]
+    envs = [arg for arg in argv[1:] if arg != "--list"]
+    for entry in collect_autostart_files():
+        if list_only:
+            entry.display(envs)
+        else:
+            entry.run(envs)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

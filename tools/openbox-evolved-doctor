@@ -1,0 +1,57 @@
+#!/bin/sh
+# Basic diagnostics for an Openbox Evolved installation.
+set -eu
+
+status=0
+ok() { printf '[OK] %s\n' "$*"; }
+warn() { printf '[WARN] %s\n' "$*"; status=1; }
+
+need_cmd() {
+    if command -v "$1" >/dev/null 2>&1; then ok "comando disponível: $1"; else warn "comando ausente: $1"; fi
+}
+
+optional_any() {
+    label=$1; shift
+    found=0
+    for cmd in "$@"; do
+        if command -v "$cmd" >/dev/null 2>&1; then
+            ok "$label: $cmd"
+            found=1
+            break
+        fi
+    done
+    [ "$found" -eq 1 ] || warn "$label: nenhum de $* encontrado"
+}
+
+need_cmd openbox
+need_cmd obxprop
+need_cmd openbox-evolved-run
+need_cmd python3
+optional_any terminal alacritty kitty foot xfce4-terminal xterm
+optional_any launcher rofi bemenu-run dmenu_run gmrun
+optional_any screenshot maim scrot
+optional_any compositor picom compton
+optional_any xdg-open xdg-open
+
+if python3 - <<'PY' >/dev/null 2>&1
+import xdg.DesktopEntry
+PY
+then ok 'python-pyxdg disponível'; else warn 'python-pyxdg ausente; XDG autostart pode ficar limitado'; fi
+
+if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/openbox/picom.conf" ] || [ -f /usr/share/openbox-evolved/picom/openbox-evolved.conf ]; then
+    ok 'perfil picom encontrado'
+else
+    warn 'perfil picom não encontrado'
+fi
+
+if python3 - <<'PY'
+import os, sys, xml.etree.ElementTree as ET
+paths = [os.path.expanduser('~/.config/openbox/rc.xml'), os.path.expanduser('~/.config/openbox/menu.xml')]
+for path in paths:
+    if os.path.exists(path):
+        ET.parse(path)
+        print('[OK] XML válido:', path)
+PY
+then :; else status=1; fi
+
+exit "$status"

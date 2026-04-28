@@ -1,0 +1,74 @@
+# Maintainer: local build
+pkgname=openbox-evolved
+pkgver=3.7.3
+pkgrel=1
+pkgdesc='Modernized Openbox with improved Alt-Tab animations, Python 3 autostart and curated themes'
+arch=('x86_64')
+url='https://openbox.org/'
+license=('GPL-2.0-or-later')
+depends=(
+  'glib2'
+  'libxml2'
+  'pango'
+  'libx11'
+  'libxext'
+  'libxinerama'
+  'libxrandr'
+  'libxcursor'
+  'libsm'
+  'startup-notification'
+  'imlib2'
+  'librsvg'
+  'python'
+)
+makedepends=(
+  'autoconf'
+  'automake'
+  'gettext'
+  'libtool'
+  'pkgconf'
+)
+optdepends=(
+  'obconf: graphical Openbox configuration editor'
+  'tint2: lightweight panel commonly used with Openbox'
+  'picom: compositor for transparency, shadows and compositor-level animations'
+  'python-pyxdg: XDG autostart support'
+  'rofi: modern application launcher for Super+r'
+  'dmenu: fallback application launcher'
+  'alacritty: modern terminal for Super+Enter'
+  'kitty: terminal fallback for Super+Enter'
+  'maim: screenshot support for Print'
+  'scrot: fallback screenshot support'
+  'xdg-utils: xdg-open integration for browser and file manager shortcuts'
+  'xdg-user-dirs: screenshot destination discovery'
+  'libnotify: desktop notifications from openbox-evolved-run'
+)
+provides=('openbox')
+conflicts=('openbox')
+backup=(
+  'etc/xdg/openbox/rc.xml'
+  'etc/xdg/openbox/menu.xml'
+  'etc/xdg/openbox/environment'
+)
+source=("${pkgname}-${pkgver}.tar.zst")
+sha256sums=('SKIP')
+
+build() {
+  cd "${srcdir}/${pkgname}-${pkgver}"
+  ./bootstrap
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --libexecdir=/usr/lib/openbox \
+    --enable-startup-notification \
+    --enable-xcursor \
+    --enable-imlib2 \
+    --enable-librsvg
+  make
+}
+
+package() {
+  cd "${srcdir}/${pkgname}-${pkgver}"
+  make DESTDIR="${pkgdir}" install
+  install -Dm644 COPYING "${pkgdir}/usr/share/licenses/${pkgname}/COPYING"
+}

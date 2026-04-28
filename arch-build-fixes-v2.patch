@@ -1,0 +1,130 @@
+--- ob_orig2/openbox-evolved-3.7.3/Makefile.am	2026-04-27 18:41:07.000000000 +0000
++++ ob_fix2/openbox-evolved-3.7.3/Makefile.am	2026-04-27 18:50:01.765876920 +0000
+@@ -330,6 +330,17 @@
+ 	obt/unittest_base.c \
+ 	obt/bsearch_unittest.c
+ 
++## obxprop ##
++
++tools_obxprop_obxprop_CPPFLAGS = \
++	$(X_CFLAGS) \
++	$(GLIB_CFLAGS) \
++	-DG_LOG_DOMAIN=\"ObxProp\"
++tools_obxprop_obxprop_LDADD = \
++	$(X_LIBS) \
++	$(GLIB_LIBS)
++tools_obxprop_obxprop_SOURCES = tools/obxprop/obxprop.c
++
+ ## legacy desktop-control helper binaries were removed from the default build ##
+ 
+ ## default button masks ##
+--- ob_orig2/openbox-evolved-3.7.3/obrender/render.h	2026-04-27 18:41:06.000000000 +0000
++++ ob_fix2/openbox-evolved-3.7.3/obrender/render.h	2026-04-27 18:50:01.791438985 +0000
+@@ -25,6 +25,15 @@
+ #include <pango/pangoxft.h>
+ #include <glib.h>
+ 
++/* GLib 2.68 deprecated g_memdup() in favor of g_memdup2().  Keep the
++   source compatible with older GLib while building cleanly on current
++   Arch/rolling distributions. */
++#if GLIB_CHECK_VERSION(2, 68, 0)
++#  define rr_memdup(data, byte_size) g_memdup2((data), (byte_size))
++#else
++#  define rr_memdup(data, byte_size) g_memdup((data), (byte_size))
++#endif
++
+ G_BEGIN_DECLS
+ 
+ #include "obrender/geom.h"
+--- ob_orig2/openbox-evolved-3.7.3/obrender/image.c	2026-04-27 18:41:06.000000000 +0000
++++ ob_fix2/openbox-evolved-3.7.3/obrender/image.c	2026-04-27 18:50:01.849080544 +0000
+@@ -73,7 +73,7 @@
+     RrImagePic *pic;
+ 
+     pic = g_slice_new(RrImagePic);
+-    RrImagePicInit(pic, w, h, g_memdup(data, w*h*sizeof(RrPixel32)));
++    RrImagePicInit(pic, w, h, rr_memdup(data, w*h*sizeof(RrPixel32)));
+     return pic;
+ }
+ 
+--- ob_orig2/openbox-evolved-3.7.3/obrender/mask.c	2026-04-27 18:41:06.000000000 +0000
++++ ob_fix2/openbox-evolved-3.7.3/obrender/mask.c	2026-04-27 18:50:01.849861949 +0000
+@@ -29,7 +29,7 @@
+     m->width = w;
+     m->height = h;
+     /* round up to nearest byte */
+-    m->data = g_memdup(data, (w + 7) / 8 * h);
++    m->data = rr_memdup(data, (w + 7) / 8 * h);
+     m->mask = XCreateBitmapFromData(RrDisplay(inst), RrRootWindow(inst),
+                                     data, w, h);
+     return m;
+@@ -75,7 +75,7 @@
+     m->width = src->width;
+     m->height = src->height;
+     /* round up to nearest byte */
+-    m->data = g_memdup(src->data, (src->width + 7) / 8 * src->height);
++    m->data = rr_memdup(src->data, (src->width + 7) / 8 * src->height);
+     m->mask = XCreateBitmapFromData(RrDisplay(m->inst), RrRootWindow(m->inst),
+                                     m->data, m->width, m->height);
+     return m;
+--- ob_orig2/openbox-evolved-3.7.3/obrender/render.c	2026-04-27 18:41:06.000000000 +0000
++++ ob_fix2/openbox-evolved-3.7.3/obrender/render.c	2026-04-27 18:50:01.851152666 +0000
+@@ -310,7 +310,7 @@
+     spc->pixel_data = NULL;
+ 
+     copy->textures = orig->textures;
+-    copy->texture = g_memdup(orig->texture,
++    copy->texture = rr_memdup(orig->texture,
+                              orig->textures * sizeof(RrTexture));
+     copy->pixmap = None;
+     copy->xftdraw = NULL;
+--- ob_orig2/openbox-evolved-3.7.3/obrender/theme.c	2026-04-27 18:41:06.000000000 +0000
++++ ob_fix2/openbox-evolved-3.7.3/obrender/theme.c	2026-04-27 18:50:01.852659244 +0000
+@@ -1443,7 +1443,7 @@
+     RrPixel32 *im, *p;
+     gint i;
+ 
+-    p = im = g_memdup(data, width * height * sizeof(RrPixel32));
++    p = im = rr_memdup(data, width * height * sizeof(RrPixel32));
+ 
+     for (i = 0; i < width * height; ++i) {
+         guchar a = ((*p >> 24) & 0xff);
+--- ob_orig2/openbox-evolved-3.7.3/obt/xml.c	2026-04-27 18:41:06.000000000 +0000
++++ ob_fix2/openbox-evolved-3.7.3/obt/xml.c	2026-04-27 18:50:01.866818890 +0000
+@@ -306,12 +306,12 @@
+ 
+ static void obt_xml_save_last_error(ObtXmlInst* inst)
+ {
+-    xmlErrorPtr error = xmlGetLastError();
++    const xmlError *error = xmlGetLastError();
+     if (error) {
+         inst->last_error_file = g_strdup(error->file);
+         inst->last_error_line = error->line;
+         inst->last_error_message = g_strdup(error->message);
+-        xmlResetError(error);
++        xmlResetLastError();
+     }
+ }
+ 
+--- ob_orig2/openbox-evolved-3.7.3/obt/prop.c	2026-04-27 18:41:06.000000000 +0000
++++ ob_fix2/openbox-evolved-3.7.3/obt/prop.c	2026-04-27 18:50:01.887927312 +0000
+@@ -339,8 +339,8 @@
+     const gboolean return_single = (max == 1);
+     gboolean ok = FALSE;
+     gchar **strlist = NULL;
+-    gchar *single[1] = { NULL };
+-    gchar **retlist = single; /* single is used when max == 1 */
++    gchar *single = NULL;
++    gchar **retlist = return_single ? &single : NULL;
+     gint i, n_strs;
+ 
+     /* Read each string in the text property and store a pointer to it in
+@@ -466,7 +466,7 @@
+ 
+     if (strlist) XFreeStringList(strlist);
+     if (return_single)
+-        return retlist[0];
++        return single;
+     else
+         return retlist;
+ }

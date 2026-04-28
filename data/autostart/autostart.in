@@ -1,0 +1,16 @@
+# System-wide Openbox Evolved autostart hook.
+# User-specific startup commands belong in:
+#   ${XDG_CONFIG_HOME:-$HOME/.config}/openbox/autostart
+#
+# The examples below are intentionally conservative. Uncomment only what your
+# session actually uses.
+
+# Start a compositor for shadows, rounded-corner themes and smooth visual polish.
+# command -v picom >/dev/null 2>&1 && picom --experimental-backends &
+
+# Apply X resources if present.
+# [ -r "$HOME/.Xresources" ] && command -v xrdb >/dev/null 2>&1 && xrdb -merge "$HOME/.Xresources"
+
+# Common lightweight tray helpers.
+# command -v nm-applet >/dev/null 2>&1 && nm-applet &
+# command -v blueman-applet >/dev/null 2>&1 && blueman-applet &

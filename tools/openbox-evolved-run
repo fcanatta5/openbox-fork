@@ -1,0 +1,66 @@
+#!/bin/sh
+# Centralized launcher used by the stock rc.xml/menu.xml.
+set -eu
+
+notify() {
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send "Openbox Evolved" "$*" >/dev/null 2>&1 || true
+    else
+        printf '%s\n' "$*" >&2
+    fi
+}
+
+run_first() {
+    for candidate in "$@"; do
+        # shellcheck disable=SC2086
+        set -- $candidate
+        if command -v "$1" >/dev/null 2>&1; then
+            exec "$@"
+        fi
+    done
+    return 127
+}
+
+case "${1:-}" in
+    terminal)
+        run_first "alacritty" "kitty" "foot" "xfce4-terminal" "xterm"
+        notify "Nenhum terminal encontrado. Instale alacritty, kitty, foot, xfce4-terminal ou xterm."
+        ;;
+    launcher)
+        run_first "rofi -show drun" "bemenu-run" "dmenu_run" "gmrun"
+        notify "Nenhum launcher encontrado. Instale rofi, bemenu, dmenu ou gmrun."
+        ;;
+    browser)
+        if command -v xdg-open >/dev/null 2>&1; then
+            exec xdg-open "https://www.google.com"
+        fi
+        run_first "firefox" "chromium" "brave" "qutebrowser"
+        notify "Nenhum navegador encontrado. Instale xdg-utils e um browser."
+        ;;
+    files)
+        if command -v xdg-open >/dev/null 2>&1; then
+            exec xdg-open "${HOME:-/}"
+        fi
+        run_first "thunar" "pcmanfm" "nemo" "dolphin"
+        notify "Nenhum gerenciador de arquivos encontrado. Instale xdg-utils, thunar, pcmanfm, nemo ou dolphin."
+        ;;
+    screenshot)
+        dir="${XDG_PICTURES_DIR:-${HOME:-.}/Pictures}/Screenshots"
+        mkdir -p "$dir"
+        file="$dir/screenshot-$(date +%Y%m%d-%H%M%S).png"
+        if command -v maim >/dev/null 2>&1; then
+            maim "$file" && notify "Screenshot salvo em $file"
+        elif command -v scrot >/dev/null 2>&1; then
+            scrot "$file" && notify "Screenshot salvo em $file"
+        else
+            notify "Nenhuma ferramenta de screenshot encontrada. Instale maim ou scrot."
+            exit 127
+        fi
+        ;;
+    *)
+        cat >&2 <<USAGE
+Uso: openbox-evolved-run {terminal|launcher|browser|files|screenshot}
+USAGE
+        exit 2
+        ;;
+esac

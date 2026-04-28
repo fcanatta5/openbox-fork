@@ -1,0 +1,21 @@
+openbox-evolved-3.7.3 corrected source bundle
+
+Included key files:
+- Makefile.am
+- configure.ac
+- bootstrap
+- openbox/
+- obrender/
+- obt/
+- tools/
+- themes/
+- packaging/arch/PKGBUILD
+- BUILD-FIXES.md
+- arch-build-fixes.patch
+- arch-build-fixes-v2.patch
+
+Patch status:
+- pass 1: keyboard ob_debug declaration and GLib pattern API compatibility
+- pass 2: obxprop GLib/X11 build flags and warning cleanups from the second Arch build log
+
+Pass 4: restored missing tools/ source tree and added default easy-modern theme.

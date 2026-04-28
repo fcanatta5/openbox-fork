@@ -1,0 +1,205 @@
+## easy-modern — default Openbox Evolved theme
+## Balanced dark theme tuned for readable menus, clean borders and Picom shadows.
+
+#-- Window geometry -----------------------------------------------
+padding.width: 10
+padding.height: 10
+border.width: 2
+window.client.padding.width: 0
+window.client.padding.height: 0
+window.handle.width: 0
+
+#-- Menu geometry -------------------------------------------------
+menu.border.width: 10
+menu.overlap.x: -14
+menu.overlap.y: 10
+menu.separator.width: 1
+menu.separator.padding.width: 0
+menu.separator.padding.height: 4
+
+#-- Border colors -------------------------------------------------
+window.active.border.color: #1f2430
+window.inactive.border.color: #171b23
+window.active.client.color: #1f2430
+window.inactive.client.color: #171b23
+window.active.title.separator.color: #1f2430
+window.inactive.title.separator.color: #171b23
+menu.border.color: #171b23
+
+#-- Text shadows --------------------------------------------------
+window.active.label.text.font: shadow=n
+window.inactive.label.text.font: shadow=n
+menu.items.font: shadow=n
+menu.title.text.font: shadow=n
+osd.label.text.font: shadow=n
+
+#-- Justification -------------------------------------------------
+window.label.text.justify: Center
+menu.title.text.justify: Center
+
+#-- Active window -------------------------------------------------
+window.active.title.bg: Flat Solid
+window.active.title.bg.color: #1f2430
+window.active.label.bg: Parentrelative
+window.active.label.text.color: #eef2f8
+
+window.active.handle.bg: Flat Solid
+window.active.handle.bg.color: #242a38
+window.active.grip.bg: Flat Solid
+window.active.grip.bg.color: #242a38
+
+window.active.button.unpressed.bg: Flat Solid
+window.active.button.unpressed.bg.color: #1f2430
+window.active.button.unpressed.image.color: #c8d0dc
+window.active.button.pressed.bg: Flat Solid
+window.active.button.pressed.bg.color: #1f2430
+window.active.button.pressed.image.color: #7aa2f7
+window.active.button.disabled.bg: Flat Solid
+window.active.button.disabled.bg.color: #1f2430
+window.active.button.disabled.image.color: #475063
+window.active.button.hover.bg: Flat Solid
+window.active.button.hover.bg.color: #1f2430
+window.active.button.hover.image.color: #ffffff
+window.active.button.toggled.unpressed.bg: Flat Solid
+window.active.button.toggled.unpressed.bg.color: #1f2430
+window.active.button.toggled.unpressed.image.color: #c8d0dc
+window.active.button.toggled.pressed.bg: Flat Solid
+window.active.button.toggled.pressed.bg.color: #1f2430
+window.active.button.toggled.pressed.image.color: #7aa2f7
+window.active.button.toggled.hover.bg: Flat Solid
+window.active.button.toggled.hover.bg.color: #1f2430
+window.active.button.toggled.hover.image.color: #ffffff
+
+#-- Inactive windows ---------------------------------------------
+window.inactive.title.bg: Flat Solid
+window.inactive.title.bg.color: #171b23
+window.inactive.label.bg: Parentrelative
+window.inactive.label.text.color: #7e8797
+window.inactive.handle.bg: Flat Solid
+window.inactive.handle.bg.color: #171b23
+window.inactive.grip.bg: Flat Solid
+window.inactive.grip.bg.color: #171b23
+window.inactive.button.unpressed.bg: Flat Solid
+window.inactive.button.unpressed.bg.color: #171b23
+window.inactive.button.unpressed.image.color: #6f7787
+window.inactive.button.pressed.bg: Flat Solid
+window.inactive.button.pressed.bg.color: #171b23
+window.inactive.button.pressed.image.color: #7aa2f7
+window.inactive.button.disabled.bg: Flat Solid
+window.inactive.button.disabled.bg.color: #171b23
+window.inactive.button.disabled.image.color: #333947
+window.inactive.button.hover.bg: Flat Solid
+window.inactive.button.hover.bg.color: #171b23
+window.inactive.button.hover.image.color: #c8d0dc
+window.inactive.button.toggled.unpressed.bg: Flat Solid
+window.inactive.button.toggled.unpressed.bg.color: #171b23
+window.inactive.button.toggled.unpressed.image.color: #6f7787
+window.inactive.button.toggled.pressed.bg: Flat Solid
+window.inactive.button.toggled.pressed.bg.color: #171b23
+window.inactive.button.toggled.pressed.image.color: #7aa2f7
+window.inactive.button.toggled.hover.bg: Flat Solid
+window.inactive.button.toggled.hover.bg.color: #171b23
+window.inactive.button.toggled.hover.image.color: #c8d0dc
+
+#-- Button accents ------------------------------------------------
+window.active.button.close.unpressed.image.color: #f7768e
+window.active.button.close.pressed.image.color: #ff5f75
+window.active.button.close.hover.image.color: #ff8ca0
+window.inactive.button.close.unpressed.image.color: #6f7787
+window.inactive.button.close.pressed.image.color: #f7768e
+window.inactive.button.close.hover.image.color: #f7768e
+
+window.active.button.max.unpressed.image.color: #9ece6a
+window.active.button.max.pressed.image.color: #9ece6a
+window.active.button.max.hover.image.color: #b8e986
+window.inactive.button.max.unpressed.image.color: #6f7787
+window.inactive.button.max.pressed.image.color: #9ece6a
+window.inactive.button.max.hover.image.color: #9ece6a
+window.active.button.max.toggled.unpressed.image.color: #9ece6a
+window.active.button.max.toggled.pressed.image.color: #9ece6a
+window.active.button.max.toggled.hover.image.color: #b8e986
+window.inactive.button.max.toggled.unpressed.image.color: #6f7787
+window.inactive.button.max.toggled.pressed.image.color: #9ece6a
+window.inactive.button.max.toggled.hover.image.color: #9ece6a
+
+window.active.button.iconify.unpressed.image.color: #e0af68
+window.active.button.iconify.pressed.image.color: #e0af68
+window.active.button.iconify.hover.image.color: #f6c177
+window.inactive.button.iconify.unpressed.image.color: #6f7787
+window.inactive.button.iconify.pressed.image.color: #e0af68
+window.inactive.button.iconify.hover.image.color: #e0af68
+
+window.active.button.shade.unpressed.image.color: #bb9af7
+window.active.button.shade.pressed.image.color: #bb9af7
+window.active.button.shade.hover.image.color: #d5b6ff
+window.inactive.button.shade.unpressed.image.color: #6f7787
+window.inactive.button.shade.pressed.image.color: #bb9af7
+window.inactive.button.shade.hover.image.color: #bb9af7
+window.active.button.shade.toggled.unpressed.image.color: #bb9af7
+window.active.button.shade.toggled.pressed.image.color: #bb9af7
+window.active.button.shade.toggled.hover.image.color: #d5b6ff
+window.inactive.button.shade.toggled.unpressed.image.color: #6f7787
+window.inactive.button.shade.toggled.pressed.image.color: #bb9af7
+window.inactive.button.shade.toggled.hover.image.color: #bb9af7
+
+window.active.button.desk.unpressed.image.color: #7dcfff
+window.active.button.desk.pressed.image.color: #7dcfff
+window.active.button.desk.hover.image.color: #9be1ff
+window.inactive.button.desk.unpressed.image.color: #6f7787
+window.inactive.button.desk.pressed.image.color: #7dcfff
+window.inactive.button.desk.hover.image.color: #7dcfff
+window.active.button.desk.toggled.unpressed.image.color: #7dcfff
+window.active.button.desk.toggled.pressed.image.color: #7dcfff
+window.active.button.desk.toggled.hover.image.color: #9be1ff
+window.inactive.button.desk.toggled.unpressed.image.color: #6f7787
+window.inactive.button.desk.toggled.pressed.image.color: #7dcfff
+window.inactive.button.desk.toggled.hover.image.color: #7dcfff
+
+#-- Menu ----------------------------------------------------------
+menu.title.bg: Flat Solid
+menu.title.bg.color: #1f2430
+menu.title.text.color: #7aa2f7
+menu.separator.color: #242a38
+menu.items.bg: Flat Solid
+menu.items.bg.color: #171b23
+menu.items.text.color: #d7deea
+menu.items.disabled.text.color: #626b7d
+menu.items.active.bg: Flat Solid
+menu.items.active.bg.color: #7aa2f7
+menu.items.active.text.color: #11151c
+menu.items.active.disabled.text.color: #313847
+
+#-- OSD Settings -------------------------------------------------
+osd.border.width: 4
+osd.border.color: #242a38
+osd.bg: Flat Solid
+osd.bg.color: #1f2430
+osd.label.text.color: #eef2f8
+osd.active.label.bg: Flat Solid
+osd.active.label.bg.color: #1f2430
+osd.active.label.text.color: #7aa2f7
+osd.inactive.label.bg: Flat Solid
+osd.inactive.label.bg.color: #1f2430
+osd.inactive.label.text.color: #d7deea
+osd.hilight.bg: Flat Solid
+osd.hilight.bg.color: #7aa2f7
+osd.unhilight.bg: Flat Solid
+osd.unhilight.bg.color: #171b23
+osd.button.unpressed.bg: Flat Solid Border
+osd.button.unpressed.bg.color: #242a38
+osd.button.unpressed.*.border.color: #242a38
+osd.button.unpressed.text.color: #d7deea
+osd.button.hover.bg: Flat Solid Border
+osd.button.hover.bg.color: #242a38
+osd.button.hover.*.border.color: #7aa2f7
+osd.button.hover.text.color: #7aa2f7
+osd.button.pressed.bg: Flat Solid Border
+osd.button.pressed.bg.color: #f7768e
+osd.button.pressed.*.border.color: #f7768e
+osd.button.pressed.text.color: #11151c
+osd.button.pressed.box.color: #f7768e
+osd.button.focused.bg: Flat Solid Border
+osd.button.focused.bg.color: #7aa2f7
+osd.button.focused.*.border.color: #7aa2f7
+osd.button.focused.text.color: #11151c
+osd.button.focused.box.color: #7aa2f7

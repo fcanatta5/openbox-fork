@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<openbox_menu xmlns="http://openbox.org/3.4/menu">
+
+<menu id="root-menu" label="Openbox Evolved">
+  <item label="Terminal">
+    <action name="Execute">
+      <startupnotify><enabled>yes</enabled><name>Terminal</name></startupnotify>
+      <command>openbox-evolved-run terminal</command>
+    </action>
+  </item>
+  <item label="Run launcher">
+    <action name="Execute">
+      <startupnotify><enabled>yes</enabled><name>Launcher</name></startupnotify>
+      <command>openbox-evolved-run launcher</command>
+    </action>
+  </item>
+  <item label="Web browser">
+    <action name="Execute">
+      <startupnotify><enabled>yes</enabled><name>Browser</name></startupnotify>
+      <command>openbox-evolved-run browser</command>
+    </action>
+  </item>
+  <item label="File manager">
+    <action name="Execute">
+      <startupnotify><enabled>yes</enabled><name>Files</name></startupnotify>
+      <command>openbox-evolved-run files</command>
+    </action>
+  </item>
+  <separator/>
+  <menu id="window-menu" label="Window">
+    <item label="Maximize / restore">
+      <action name="ToggleMaximizeFull"/>
+    </item>
+    <item label="Minimize">
+      <action name="Iconify"/>
+    </item>
+    <item label="Always on top">
+      <action name="ToggleAlwaysOnTop"/>
+    </item>
+    <item label="Close">
+      <action name="Close"/>
+    </item>
+  </menu>
+  <menu id="themes-info-menu" label="Recommended default themes">
+    <item label="easy-modern">
+      <action name="Execute"><command>obconf</command></action>
+    </item>
+    <item label="OB-Catppuccin-Mocha">
+      <action name="Execute"><command>obconf</command></action>
+    </item>
+    <item label="OB-Dracula">
+      <action name="Execute"><command>obconf</command></action>
+    </item>
+    <item label="OB-Nordic">
+      <action name="Execute"><command>obconf</command></action>
+    </item>
+    <item label="OB-Tokyonight-Dark">
+      <action name="Execute"><command>obconf</command></action>
+    </item>
+    <item label="OB-Gruvbox-Dark">
+      <action name="Execute"><command>obconf</command></action>
+    </item>
+  </menu>
+  <separator/>
+  <item label="Reconfigure Openbox">
+    <action name="Reconfigure"/>
+  </item>
+  <item label="Restart Openbox">
+    <action name="Restart"/>
+  </item>
+  <item label="Exit Openbox">
+    <action name="Exit"/>
+  </item>
+</menu>
+
+</openbox_menu>

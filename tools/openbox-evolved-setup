@@ -1,0 +1,35 @@
+#!/bin/sh
+# Install user-level Openbox Evolved defaults without overwriting silently.
+set -eu
+
+prefix=${OPENBOX_EVOLVED_PREFIX:-/usr}
+sysconf=${OPENBOX_EVOLVED_SYSCONF:-/etc/xdg/openbox}
+shared=${OPENBOX_EVOLVED_SHARE:-$prefix/share/openbox-evolved}
+config_home=${XDG_CONFIG_HOME:-$HOME/.config}
+target=$config_home/openbox
+stamp=$(date +%Y%m%d-%H%M%S)
+
+backup_copy() {
+    src=$1
+    dst=$2
+    mkdir -p "$(dirname "$dst")"
+    if [ -e "$dst" ]; then
+        cp -p "$dst" "$dst.bak-$stamp"
+    fi
+    cp -p "$src" "$dst"
+    printf 'installed: %s\n' "$dst"
+}
+
+mkdir -p "$target"
+for name in rc.xml menu.xml environment autostart; do
+    if [ -f "$sysconf/$name" ]; then
+        backup_copy "$sysconf/$name" "$target/$name"
+    fi
+done
+
+if [ -f "$shared/picom/openbox-evolved.conf" ]; then
+    backup_copy "$shared/picom/openbox-evolved.conf" "$target/picom.conf"
+fi
+
+printf '\nOpenbox Evolved setup concluído. Tema padrão: easy-modern.\n'
+printf 'Reconfigure a sessão com: openbox --reconfigure\n'

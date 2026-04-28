@@ -1,0 +1,41 @@
+#!/bin/sh
+# Session bootstrap for Openbox Evolved.
+# Keep this file POSIX sh: it runs before a user's shell environment is loaded.
+
+set_background() {
+    color=${OPENBOX_BACKGROUND_COLOR:-#1e1e2e}
+    if command -v hsetroot >/dev/null 2>&1; then
+        hsetroot -solid "$color"
+    elif command -v esetroot >/dev/null 2>&1; then
+        esetroot -solid "$color"
+    elif command -v xsetroot >/dev/null 2>&1; then
+        xsetroot -solid "$color"
+    fi
+}
+
+run_script_if_present() {
+    script=$1
+    if [ -f "$script" ]; then
+        sh "$script"
+    elif [ -f "$script.sh" ]; then
+        sh "$script.sh"
+    fi
+}
+
+set_background
+
+GLOBALAUTOSTART="@rcdir@/autostart"
+USERAUTOSTART="${XDG_CONFIG_HOME:-$HOME/.config}/openbox/autostart"
+
+run_script_if_present "$GLOBALAUTOSTART"
+run_script_if_present "$USERAUTOSTART"
+
+# Run XDG autostart entries unless explicitly disabled.
+# Set OPENBOX_SKIP_XDG_AUTOSTART=1 to opt out.
+case "${OPENBOX_SKIP_XDG_AUTOSTART:-0}" in
+    1|yes|true|TRUE|on|ON) exit 0 ;;
+esac
+
+if [ -x "@libexecdir@/openbox-xdg-autostart" ]; then
+    "@libexecdir@/openbox-xdg-autostart" Openbox "$@"
+fi
